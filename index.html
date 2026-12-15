@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>竹科力積電周邊租屋情報</title>
+<meta name="description" content="以力積電總部（新竹市東區力行一路18號）為中心的周邊租屋彙整，可篩選、排序與收藏。">
+<style>
+:root{--bg:#f6f8f7;--card:#fff;--ink:#1c2b26;--muted:#5d6f68;--line:#dce5e0;--accent:#0e7c5b;--accent2:#e7f4ef;--warn:#b3261e;--warnbg:#fdeceb;--drop:#137333;--dropbg:#e6f4ea;--gold:#b7791f}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif;background:var(--bg);color:var(--ink);font-size:16px;line-height:1.55}
+header{background:linear-gradient(135deg,#0e7c5b,#0a5c44);color:#fff;padding:22px 16px 18px}
+header h1{margin:0 0 6px;font-size:1.45rem}
+header p{margin:2px 0;opacity:.92;font-size:.92rem}
+.wrap{max-width:1280px;margin:0 auto;padding:14px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px;box-shadow:0 1px 4px rgba(20,50,40,.06)}
+.panel h2{margin:0 0 12px;font-size:1.05rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px 18px}
+.field label{display:block;font-size:.85rem;color:var(--muted);margin-bottom:4px;font-weight:600}
+.field input[type=number],.field select{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;font-size:1rem;background:#fff;color:var(--ink)}
+.inline{display:flex;align-items:center;gap:6px}
+.inline input{flex:1;min-width:0}
+.checks{display:flex;flex-direction:column;gap:6px;padding-top:4px}
+.checks label{display:flex;gap:8px;align-items:center;font-size:.95rem;color:var(--ink);font-weight:400;margin:0}
+input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent)}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+button{border:1px solid var(--accent);background:var(--accent);color:#fff;padding:9px 16px;border-radius:9px;font-size:.95rem;cursor:pointer}
+button.secondary{background:#fff;color:var(--accent)}
+button:active{transform:scale(.98)}
+.meta{display:flex;flex-wrap:wrap;gap:8px 22px;font-size:.9rem;color:var(--muted);margin-top:12px}
+.meta b{color:var(--ink)}
+.count{font-size:1rem;margin:4px 2px 10px}
+.count b{color:var(--accent);font-size:1.15rem}
+.tablewrap{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 1px 4px rgba(20,50,40,.06);-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;width:100%;min-width:1180px}
+th,td{padding:10px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;font-size:.92rem}
+th{background:var(--accent2);white-space:nowrap;cursor:pointer;user-select:none;position:sticky;top:0}
+th:hover{background:#d8ece3}
+th.arrow{color:var(--accent);font-size:.8em}
+tr:hover td{background:#fafcfb}
+td.num,th.num{text-align:right;white-space:nowrap}
+.rent{font-weight:700;font-size:1.02rem;white-space:nowrap}
+.title{font-weight:600}
+.sub{color:var(--muted);font-size:.85rem}
+.badge{display:inline-block;padding:1px 8px;border-radius:99px;font-size:.78rem;margin:1px 2px 1px 0;background:var(--accent2);color:#0a5c44;white-space:nowrap}
+.badge.warn{background:var(--warnbg);color:var(--warn);font-weight:700}
+.badge.drop{background:var(--dropbg);color:var(--drop);font-weight:700}
+.badge.grey{background:#eef1f0;color:var(--muted)}
+a.src{display:inline-block;padding:5px 12px;border:1px solid var(--accent);border-radius:8px;color:var(--accent);text-decoration:none;white-space:nowrap;font-weight:600}
+a.src:hover{background:var(--accent);color:#fff}
+.fav{border:none;background:none;font-size:1.35rem;cursor:pointer;padding:2px 6px;color:#c9d4cf;line-height:1}
+.fav.on{color:var(--gold)}
+.empty{padding:36px 16px;text-align:center;color:var(--muted)}
+footer{color:var(--muted);font-size:.85rem;padding:16px 4px 34px}
+footer li{margin:3px 0}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);background:#17352b;color:#fff;padding:11px 20px;border-radius:10px;opacity:0;pointer-events:none;transition:.25s;z-index:50;max-width:92vw;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+@media(max-width:640px){header h1{font-size:1.25rem}.wrap{padding:10px}.panel{padding:13px}}
+</style>
+</head>
+<body>
+<header>
+<h1>🏠 竹科力積電周邊租屋情報</h1>
+<p>中心點：力積電總部（300 新竹市東區科園里力行一路 18 號）</p>
+<p>距離為約略直線距離估算，實際通勤請以地圖導航為準；刊登內容以原貼文為準，看房前請再次確認。</p>
+</header>
+<div class="wrap">
+
+<section class="panel" aria-label="篩選條件">
+<h2>🔎 篩選條件（即時過濾）</h2>
+<div class="grid">
+<div class="field">
+<label for="fDist">距離力積電方圓（公里內）</label>
+<div class="inline"><input type="range" id="fDistRange" min="0.5" max="10" step="0.5" value="3">
+<input type="number" id="fDist" min="0.5" max="30" step="0.5" value="3" style="max-width:76px"></div>
+</div>
+<div class="field">
+<label>月租金區間（NT$）</label>
+<div class="inline"><input type="number" id="fRentMin" placeholder="最低" min="0" step="500"><span>～</span><input type="number" id="fRentMax" placeholder="最高" min="0" step="500"></div>
+</div>
+<div class="field">
+<label for="fRentCap">月租金上限快速設定（NT$ 以下）</label>
+<input type="number" id="fRentCap" placeholder="例如 15000" min="0" step="500">
+</div>
+<div class="field">
+<label>樓層排除</label>
+<div class="checks">
+<label><input type="checkbox" id="fNoTop" checked> 排除頂樓（含頂樓加蓋）</label>
+<label><input type="checkbox" id="fNoFirst" checked> 排除一樓</label>
+</div>
+</div>
+<div class="field">
+<label for="fElevator">電梯</label>
+<select id="fElevator"><option value="">不限</option><option value="yes">必須有電梯</option><option value="no">無電梯</option></select>
+</div>
+<div class="field">
+<label for="fParking">停車位</label>
+<select id="fParking">
+<option value="">不限</option>
+<option value="scooter">需有機車位（免費或付費皆可）</option>
+<option value="scooterFree">需有免費機車位</option>
+<option value="scooterPaid">需有付費機車位</option>
+<option value="car">需有汽車位（免費或付費皆可）</option>
+<option value="carFree">需有免費汽車位</option>
+<option value="carPaid">需有付費汽車位</option>
+</select>
+</div>
+<div class="field">
+<label for="fPet">寵物規範</label>
+<select id="fPet"><option value="">不限</option><option value="yes">可養寵物（含可議）</option></select>
+</div>
+<div class="field">
+<label for="fUtility">水電計價</label>
+<select id="fUtility">
+<option value="">不限</option>
+<option value="tai">台水台電計價</option>
+<option value="meter">獨立電表</option>
+</select>
+<div class="inline" style="margin-top:6px"><span class="sub">一度電上限</span><input type="number" id="fKwhMax" placeholder="如 5.5" min="0" step="0.1" style="max-width:90px"><span class="sub">元以下</span></div>
+</div>
+<div class="field">
+<label for="fMgmt">管理費</label>
+<select id="fMgmt"><option value="">不限</option><option value="incl">管理費含在租金內</option><option value="excl">管理費另計</option></select>
+</div>
+<div class="field">
+<label for="fLease">最低租期</label>
+<select id="fLease"><option value="">不限</option><option value="12">一年</option><option value="6">半年</option><option value="short">短租可（半年內）</option></select>
+</div>
+<div class="field">
+<label for="fFreq">期望資料更新頻率</label>
+<select id="fFreq">
+<option value="4">每 4 小時</option>
+<option value="8">每 8 小時</option>
+<option value="12" selected>每 12 小時</option>
+<option value="24">每日一次</option>
+</select>
+</div>
+<div class="field">
+<label>收藏</label>
+<div class="checks"><label><input type="checkbox" id="fFavOnly"> 只看我的收藏 ★</label></div>
+</div>
+</div>
+<div class="btns">
+<button type="button" id="btnExport">📋 匯出目前篩選條件指令（複製後貼回聊天室）</button>
+<button type="button" class="secondary" id="btnReset">重設條件</button>
+</div>
+<div class="meta">
+<span>最後更新時間：<b id="mUpdated">—</b></span>
+<span>下次預計更新時間：<b id="mNext">—</b></span>
+<span>資料來源：<b id="mSources">—</b></span>
+</div>
+</section>
+
+<p class="count" id="count"></p>
+
+<div class="tablewrap">
+<table id="tbl">
+<thead><tr id="headRow"></tr></thead>
+<tbody id="tbody"></tbody>
+</table>
+<div class="empty" id="empty" hidden>目前條件下沒有符合的物件，請放寬距離或租金條件再試。</div>
+</div>
+
+<footer>
+<ul>
+<li>⚠️ 防詐騙提醒：租金明顯低於行情、要求先匯訂金／押金、無法看房、只願用通訊軟體聯絡且資訊含糊的刊登，請勿匯款；務必實地看房、確認出租人有權出租後再簽約付款。</li>
+<li>本頁僅彙整公開刊登資訊，不代為聯絡房東或仲介；租金、空房與條件以原刊登及現場確認為準。</li>
+<li>★ 收藏儲存在各自瀏覽器（LocalStorage），家人各自開啟時標記互不影響；清除瀏覽器資料會一併清除收藏。</li>
+<li>距離為依路段位置估算的約略直線距離；標示「未註明」表示原刊登未提供該資訊。</li>
+</ul>
+</footer>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+/* ===== 資料區（由助理更新時改寫以下兩行之間的內容） ===== */
+const META = /*META_START*/{"updatedAt": "2026-12-16T07:31:29.015957+08:00", "freqHours": 12, "sources": ["591房屋交易網"]}/*META_END*/;
+const LISTINGS = /*DATA_START*/[{"area": "東區-學府路", "carParking": null, "depositMonths": 2, "distanceKm": 2.7, "elevator": false, "features": ["獨立洗衣機", "飲水機", "垃圾專人收", "家具家電"], "floor": 2, "id": "591-22502575", "isRooftopAdd": false, "isTopFloor": false, "kwhPrice": null, "layout": null, "mgmtFee": null, "mgmtIncluded": true, "minLeaseMonths": 12, "moveIn": "隨時可遷入", "parkingText": "機車：一樓騎樓可停、費用未註明；汽車未註明", "pet": "no", "postedAt": "發布3天前，更新18小時內（2026-12-16查證）", "rent": 17000, "rideMinutes": "10–12", "scooterParking": null, "sizePing": 10.2, "source": "591房屋交易網", "title": "光復路學府路套房全新家電近竹科園區清交大新竹高中/垃圾專人收", "totalFloors": 3, "type": "獨立套房", "url": "https://rent.591.com.tw/22502575", "utilityText": "水費150元/月、電費台電計價", "utilityType": "tai"}, {"area": "東區-慈濟路（竹科悅揚）", "carParking": "free", "depositMonths": 2, "distanceKm": 1.3, "elevator": true, "features": ["陽台", "洗衣機", "家具家電", "可開伙"], "floor": 4, "id": "591-22485914", "isRooftopAdd": false, "isTopFloor": false, "kwhPrice": null, "layout": "2房2廳1衛（介紹另寫2房1廳1衛，需確認）", "mgmtFee": 3000, "mgmtIncluded": false, "minLeaseMonths": 12, "moveIn": "2027/1/5", "parkingText": "汽車平面車位含租；機車未註明", "pet": "no", "postedAt": "發布6天前，更新8小時內（2026-12-16查證）", "rent": 35000, "rideMinutes": "6", "scooterParking": null, "sizePing": 23, "source": "591房屋交易網", "title": "東潔房屋V竹科悅揚2房傢電全平車1月退租", "totalFloors": 27, "type": "整層住家", "url": "https://rent.591.com.tw/22485914", "utilityText": "台水/台電", "utilityType": "tai"}, {"area": "東區-關東路23巷（哈佛）", "carParking": "none", "depositMonths": 2, "distanceKm": 2.1, "elevator": true, "features": ["陽台", "洗衣機", "垃圾集中處理", "家具家電", "可開伙"], "floor": 3, "id": "591-22453102", "isRooftopAdd": false, "isTopFloor": false, "kwhPrice": null, "layout": "3房2廳2衛（介紹另寫約28坪，需確認）", "mgmtFee": null, "mgmtIncluded": true, "minLeaseMonths": 12, "moveIn": "隨時可遷入", "parkingText": "汽車：介紹寫無車位；機車未註明", "pet": "no", "postedAt": "發布2026/12/3，更新3小時內（2026-12-16查證）", "rent": 26000, "rideMinutes": "8–9", "scooterParking": null, "sizePing": 23, "source": "591房屋交易網", "title": "人氣社區💘高生活機能💘園區人首選", "totalFloors": 17, "type": "整層住家", "url": "https://rent.591.com.tw/22453102", "utilityText": "台水/台電", "utilityType": "tai"}, {"area": "東區-龍山東路（十里靜安）", "carParking": "free", "depositMonths": 2, "distanceKm": 1.4, "elevator": true, "features": ["陽台", "洗衣機", "家具家電", "可開伙"], "floor": 10, "id": "591-22507671", "isRooftopAdd": false, "isTopFloor": false, "kwhPrice": null, "layout": "4房2廳2衛（標題寫三衛，需確認）", "mgmtFee": 4516, "mgmtIncluded": false, "minLeaseMonths": 12, "moveIn": "2027/2/1", "parkingText": "雙平面車位含租；機車未註明", "pet": "no", "postedAt": "發布2天前，更新2天前（2026-12-16查證）", "rent": 50000, "rideMinutes": "6", "scooterParking": null, "sizePing": 47.895, "source": "591房屋交易網", "title": "十里靜安好事多商圈大四房二廳三衛", "totalFloors": 24, "type": "整層住家", "url": "https://rent.591.com.tw/22507671", "utilityText": "水電計價未註明", "utilityType": null}, {"area": "東區-金山28街", "carParking": null, "depositMonths": 2, "distanceKm": 1.7, "elevator": true, "features": ["洗衣機", "陽台", "垃圾集中處理", "家具家電", "可開伙"], "floor": 4, "id": "591-22434072", "isRooftopAdd": false, "isTopFloor": false, "kwhPrice": null, "layout": null, "mgmtFee": null, "mgmtIncluded": true, "minLeaseMonths": 12, "moveIn": "隨時可遷入", "parkingText": "平面式車位費用另計（金額未註明）；機車/汽車未分明", "pet": "no", "postedAt": "發布2026/12/1，更新7小時內（2026-12-16查證）", "rent": 9000, "rideMinutes": "7", "scooterParking": null, "sizePing": 8, "source": "591房屋交易網", "title": "竹科金山街台電計價可租補沙發採光佳電梯室內停車", "totalFloors": 7, "type": "獨立套房", "url": "https://rent.591.com.tw/22434072", "utilityText": "電費獨立電表、標題寫台電計價、一度金額未註明；租金含水費", "utilityType": "meter"}, {"area": "東區-金山25街", "carParking": null, "depositMonths": 2, "distanceKm": 1.9, "elevator": true, "features": ["獨立洗衣機", "獨立陽台", "對外窗", "垃圾集中處理", "家具家電", "可開伙"], "floor": 6, "id": "591-22520802", "isRooftopAdd": false, "isTopFloor": false, "kwhPrice": null, "layout": null, "mgmtFee": null, "mgmtIncluded": true, "minLeaseMonths": 12, "moveIn": "隨時可遷入", "parkingText": "室內機車位、費用未註明；汽車未註明", "pet": "no", "postedAt": "發布16小時前，更新7小時內（2026-12-16查證）", "rent": 17000, "rideMinutes": "8", "scooterParking": null, "sizePing": 10, "source": "591房屋交易網", "title": "⭐竹科金山街新裝潢系統家具獨立陽台洗衣機廁所對外窗室內機車位", "totalFloors": 8, "type": "獨立套房", "url": "https://rent.591.com.tw/22520802", "utilityText": "電費獨立電表、一度金額未註明；租金含水費", "utilityType": "meter"}, {"area": "東區-金山七街18巷", "carParking": "paid", "depositMonths": 2, "distanceKm": 1.3, "elevator": false, "features": ["獨立洗衣機", "垃圾集中處理", "家具家電", "可開伙"], "floor": 2, "id": "591-22434081", "isRooftopAdd": false, "isTopFloor": false, "kwhPrice": null, "layout": null, "mgmtFee": null, "mgmtIncluded": true, "minLeaseMonths": 12, "moveIn": "隨時可遷入", "parkingText": "室內停機車、費用未註明；汽車平面式費用另計（金額未註明）", "pet": "no", "postedAt": "發布2026/12/1，更新7小時內（2026-12-16查證）", "rent": 8500, "rideMinutes": "6", "scooterParking": null, "sizePing": 8.5, "source": "591房屋交易網", "title": "✅租補✅獨立洗衣機金山街竹科室內停機車台電計價免熱水費", "totalFloors": 6, "type": "獨立套房", "url": "https://rent.591.com.tw/22434081", "utilityText": "電費獨立電表、標題寫台電計價、一度金額未註明；租金含水費", "utilityType": "meter"}, {"area": "東區-介壽路66巷（寶睿第苑）", "carParking": "paid", "depositMonths": 2, "distanceKm": 2.8, "elevator": true, "features": ["陽台", "洗衣機", "家具家電", "可開伙"], "floor": 10, "id": "591-20439040", "isRooftopAdd": false, "isTopFloor": false, "kwhPrice": null, "layout": "2房2廳1衛", "mgmtFee": 2500, "mgmtIncluded": false, "minLeaseMonths": 12, "moveIn": "隨時可遷入", "parkingText": "汽車平面車位2,000元/月另計；機車未註明", "pet": "no", "postedAt": "發布1天前，更新7小時內（2026-12-16查證）", "rent": 33000, "rideMinutes": "11–12", "scooterParking": null, "sizePing": 26, "source": "591房屋交易網", "title": "D老爺推薦x全新清新普普風x平車位", "totalFloors": 28, "type": "整層住家", "url": "https://rent.591.com.tw/20439040", "utilityText": "台水/台電", "utilityType": "tai"}, {"area": "東區-寶山路452巷", "carParking": null, "depositMonths": 2, "distanceKm": 0.8, "elevator": false, "features": ["獨立洗衣機", "陽台", "飲水機", "對外窗", "家具家電"], "floor": 3, "id": "591-22507918", "isRooftopAdd": false, "isTopFloor": false, "kwhPrice": null, "layout": null, "mgmtFee": null, "mgmtIncluded": true, "minLeaseMonths": 12, "moveIn": "隨時可遷入", "parkingText": "旁有停車場、費用未註明", "pet": "no", "postedAt": "發布2天前，更新11小時內（2026-12-16查證）", "rent": 11000, "rideMinutes": "4", "scooterParking": null, "sizePing": 8, "source": "591房屋交易網", "title": "陽台套房一分鐘進清大交大竹科衛浴對外窗", "totalFloors": 6, "type": "獨立套房", "url": "https://rent.591.com.tw/22507918", "utilityText": "租金含水費；個人電費計價未註明（僅寫公用電不收），需確認", "utilityType": null, "warning": "電費計價未註明，看房時請確認"}, {"area": "東區-寶山路452巷", "carParking": null, "depositMonths": 2, "distanceKm": 0.7, "elevator": true, "features": ["獨立洗衣機", "陽台", "垃圾集中處理", "家具家電"], "floor": 5, "id": "591-22494762", "isRooftopAdd": false, "isTopFloor": false, "kwhPrice": 3.5, "layout": null, "mgmtFee": null, "mgmtIncluded": true, "minLeaseMonths": 12, "moveIn": "隨時可遷入", "parkingText": "車位有無與費用未註明", "pet": "no", "postedAt": "發布5天前，更新23小時內（2026-12-16查證）", "rent": 8500, "rideMinutes": "4", "scooterParking": null, "sizePing": 5, "source": "591房屋交易網", "title": "近園區清交大電梯舒適套房", "totalFloors": 6, "type": "分租套房", "url": "https://rent.591.com.tw/22494762", "utilityText": "電費一度3.5元；租金含水費", "utilityType": "meter"}, {"area": "東區-高翠路327巷", "carParking": null, "depositMonths": 2, "distanceKm": 1.1, "elevator": true, "features": ["獨立洗衣機", "獨立陽台", "垃圾集中處理", "家具家電", "可開伙"], "floor": 5, "id": "591-22513394", "isRooftopAdd": false, "isTopFloor": false, "kwhPrice": null, "layout": null, "mgmtFee": null, "mgmtIncluded": true, "minLeaseMonths": 12, "moveIn": "隨時可遷入", "parkingText": "室內機車位、費用未註明；汽車未註明", "pet": "no", "postedAt": "發布1天前，更新8小時內（2026-12-16查證）", "rent": 16000, "rideMinutes": "5", "scooterParking": null, "sizePing": 9, "source": "591房屋交易網", "title": "✨近竹科金山街高翠路清交大稀有系統家具獨立陽台洗衣機室內機車", "totalFloors": 7, "type": "獨立套房", "url": "https://rent.591.com.tw/22513394", "utilityText": "電費獨立電表、一度金額未註明；租金含水費", "utilityType": "meter"}, {"area": "東區-光復路一段544巷", "carParking": null, "depositMonths": 2, "distanceKm": 1.9, "elevator": false, "features": ["獨立洗脫烘", "陽台", "垃圾集中處理", "飲水機", "家具家電", "可開伙"], "floor": 4, "id": "591-22469357", "isRooftopAdd": false, "isTopFloor": false, "kwhPrice": null, "layout": null, "mgmtFee": 0, "mgmtIncluded": true, "minLeaseMonths": 12, "moveIn": "隨時可遷入", "parkingText": "車位費用與車種未註明", "pet": "no", "postedAt": "發布2026/12/6，更新17小時內（2026-12-16查證）", "rent": 20000, "rideMinutes": "8", "scooterParking": null, "sizePing": 10, "source": "591房屋交易網", "title": "竹科旁美套房✨垃圾集中✨洗脫烘✨飲水機✨全新家具電", "totalFloors": 6, "type": "獨立套房", "url": "https://rent.591.com.tw/22469357", "utilityText": "租金含水費；電費頁面寫「5元/月」，寫法異常，疑為一度5元，需確認", "utilityType": "meter", "warning": "電費寫法異常（5元/月），請向刊登者確認"}, {"area": "東區-光復路一段485巷（牛頓大廈）", "carParking": "paid", "depositMonths": 2, "distanceKm": 2.0, "elevator": true, "features": ["陽台", "洗衣機", "垃圾集中處理", "對外窗", "家具家電", "可開伙"], "floor": 4, "id": "591-22486483", "isRooftopAdd": false, "isTopFloor": false, "kwhPrice": null, "layout": "3房2廳2衛", "mgmtFee": 2252, "mgmtIncluded": false, "minLeaseMonths": 12, "moveIn": "2027/1/9", "parkingText": "汽車平面車位2027/2/19起可另租3,000元/月；機車未註明", "pet": "no", "postedAt": "發布6天前，更新10小時內（2026-12-16查證）", "rent": 27000, "rideMinutes": "8", "scooterParking": null, "sizePing": 30, "source": "591房屋交易網", "title": "竹科可租補報稅入籍/邊間三面採光大3房/24H保全免追垃圾車", "totalFloors": 14, "type": "整層住家", "url": "https://rent.591.com.tw/22486483", "utilityText": "台水/台電", "utilityType": "tai"}]/*DATA_END*/;
+/* ===== 資料區結束 ===== */
+
+const COLUMNS = [
+{key:"fav", label:"收藏", sortable:false},
+{key:"distanceKm",label:"距離 (km)", num:true},
+{key:"title", label:"物件標題與區域"},
+{key:"rent", label:"月租金 (NT$)", num:true},
+{key:"deposit", label:"押金與最低租期"},
+{key:"floor", label:"樓層 / 總樓層"},
+{key:"elevator", label:"電梯"},
+{key:"parking", label:"汽機車位與費用"},
+{key:"utility", label:"水電與管理費"},
+{key:"pet", label:"可否養寵物"},
+{key:"features", label:"加分項", sortable:false},
+{key:"source", label:"來源平台與更新時間"}
+];
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmtNT = n => (n==null||n==="")? "未註明": "NT$ " + Number(n).toLocaleString("zh-TW");
+
+let favs = new Set();
+try { favs = new Set(JSON.parse(localStorage.getItem("housingLeaseFavs")||"[]"));} catch(e){}
+function saveFavs(){ try{ localStorage.setItem("housingLeaseFavs", JSON.stringify([...favs]));}catch(e){}}
+
+let sortKey = "distanceKm", sortAsc = true;
+
+function toast(msg){
+const t = $("toast"); t.textContent = msg; t.classList.add("show");
+clearTimeout(t._h); t._h = setTimeout(()=>t.classList.remove("show"), 2600);
+}
+
+function isTopFloor(x){ return x.isTopFloor===true || x.isRooftopAdd===true;}
+function isFirstFloor(x){ return Number(x.floor)===1;}
+
+function passes(x){
+const dist = parseFloat($("fDist").value);
+if(!isNaN(dist) && x.distanceKm!=null && x.distanceKm > dist) return false;
+const rMin = parseFloat($("fRentMin").value), rMax = parseFloat($("fRentMax").value), rCap = parseFloat($("fRentCap").value);
+if(!isNaN(rMin) && (x.rent==null || x.rent < rMin)) return false;
+if(!isNaN(rMax) && (x.rent==null || x.rent > rMax)) return false;
+if(!isNaN(rCap) && (x.rent==null || x.rent > rCap)) return false;
+if($("fNoTop").checked && isTopFloor(x)) return false;
+if($("fNoFirst").checked && isFirstFloor(x)) return false;
+const el = $("fElevator").value;
+if(el==="yes" && x.elevator!==true) return false;
+if(el==="no" && x.elevator!==false) return false;
+const pk = $("fParking").value;
+if(pk){
+const s = x.scooterParking, c = x.carParking; // "free" | "paid" | "none" | null
+if(pk==="scooter" &&!(s==="free"||s==="paid")) return false;
+if(pk==="scooterFree" && s!=="free") return false;
+if(pk==="scooterPaid" && s!=="paid") return false;
+if(pk==="car" &&!(c==="free"||c==="paid")) return false;
+if(pk==="carFree" && c!=="free") return false;
+if(pk==="carPaid" && c!=="paid") return false;
+}
+if($("fPet").value==="yes" &&!(x.pet==="yes"||x.pet==="negotiable")) return false;
+const ut = $("fUtility").value;
+if(ut==="tai" && x.utilityType!=="tai") return false;
+if(ut==="meter" && x.utilityType!=="meter") return false;
+const kwh = parseFloat($("fKwhMax").value);
+if(!isNaN(kwh) && (x.kwhPrice==null || x.kwhPrice > kwh)) return false;
+const mg = $("fMgmt").value;
+if(mg==="incl" && x.mgmtIncluded!==true) return false;
+if(mg==="excl" && x.mgmtIncluded!==false) return false;
+const ls = $("fLease").value;
+if(ls==="12" && x.minLeaseMonths!==12) return false;
+if(ls==="6" && x.minLeaseMonths!==6) return false;
+if(ls==="short" &&!(x.minLeaseMonths!=null && x.minLeaseMonths<6)) return false;
+if($("fFavOnly").checked &&!favs.has(x.id)) return false;
+return true;
+}
+
+function sortVal(x,key){
+switch(key){
+case "distanceKm": return x.distanceKm?? 999;
+case "rent": return x.rent?? 99999999;
+case "title": return x.title||"";
+case "deposit": return x.depositMonths?? 99;
+case "floor": return x.floor?? 99;
+case "elevator": return x.elevator===true?0:(x.elevator===false?1:2);
+case "parking": return (x.carParking&&x.carParking!=="none"?0:2)+(x.scooterParking&&x.scooterParking!=="none"?0:1);
+case "utility": return x.utilityText||"";
+case "pet": return x.pet==="yes"?0:(x.pet==="negotiable"?1:(x.pet==="no"?2:3));
+case "source": return x.postedAt||"";
+default: return "";
+}
+}
+
+function cellHTML(x,key){
+switch(key){
+case "fav": {
+const on = favs.has(x.id);
+return `<button type="button" class="fav${on?" on":""}" data-fav="${esc(x.id)}" aria-label="收藏">${on?"★":"☆"}</button>`;
+}
+case "distanceKm":
+return `<b>${x.distanceKm==null?"未註明":Number(x.distanceKm).toFixed(1)}</b>` +
+(x.rideMinutes?`<div class="sub">騎車約 ${esc(x.rideMinutes)} 分鐘</div>`:"");
+case "title": {
+let h = `<div class="title">${esc(x.title||"未註明")}</div>`;
+const bits = [x.area, x.type, x.sizePing?x.sizePing+" 坪":"", x.layout].filter(Boolean);
+if(bits.length) h += `<div class="sub">${esc(bits.join("｜"))}</div>`;
+if(x.moveIn) h += `<div class="sub">可遷入：${esc(x.moveIn)}</div>`;
+if(x.warning) h += `<div><span class="badge warn">⚠ ${esc(x.warning)}</span></div>`;
+return h;
+}
+case "rent": {
+let h = `<span class="rent">${fmtNT(x.rent)}</span>`;
+if(x.prevRent && x.rent && x.rent < x.prevRent)
+h += `<div><span class="badge drop">▼ 降價 ${fmtNT(x.prevRent)} → ${fmtNT(x.rent)}</span></div>`;
+return h;
+}
+case "deposit": {
+const d = x.depositText || (x.depositMonths!=null? "押金 "+x.depositMonths+" 個月": "押金未註明");
+const l = x.minLeaseMonths!=null? "租期 "+(x.minLeaseMonths>=12?"一年":x.minLeaseMonths+" 個月"): "租期未註明";
+return esc(d)+`<div class="sub">${esc(l)}</div>`;
+}
+case "floor": {
+if(x.floor==null &&!x.floorText) return "未註明";
+let h = esc(x.floorText || (x.floor+" 樓"+(x.totalFloors?" / "+x.totalFloors+" 樓":"")));
+if(x.isRooftopAdd) h += ` <span class="badge warn">頂樓加蓋</span>`;
+else if(isTopFloor(x)) h += ` <span class="badge grey">頂樓</span>`;
+if(isFirstFloor(x)) h += ` <span class="badge grey">一樓</span>`;
+return h;
+}
+case "elevator": return x.elevator===true?"有電梯":(x.elevator===false?"無電梯":"未註明");
+case "parking": return esc(x.parkingText||"未註明");
+case "utility": {
+let h = esc(x.utilityText||"水電未註明");
+const mg = x.mgmtIncluded===true? "管理費含租": (x.mgmtFee!=null? "管理費 "+fmtNT(x.mgmtFee)+"/月": (x.mgmtIncluded===false?"管理費另計（金額未註明）":"管理費未註明"));
+return h+`<div class="sub">${esc(mg)}</div>`;
+}
+case "pet": return x.pet==="yes"?"可":(x.pet==="negotiable"?"可議":(x.pet==="no"?"不可":"未註明"));
+case "features": {
+const f = x.features||[];
+return f.length? f.map(s=>`<span class="badge">${esc(s)}</span>`).join(""): `<span class="sub">未註明</span>`;
+}
+case "source": {
+let h = `<div>${esc(x.source||"未註明")}</div>`;
+if(x.postedAt) h += `<div class="sub">刊登/更新：${esc(x.postedAt)}</div>`;
+if(x.url) h += `<div style="margin-top:5px"><a class="src" href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">查看原貼文</a></div>`;
+return h;
+}
+default: return "";
+}
+}
+
+function renderHead(){
+$("headRow").innerHTML = COLUMNS.map(c=>{
+const arrow = (sortKey===c.key)? ` <span class="arrow">${sortAsc?"▲":"▼"}</span>`: "";
+return `<th class="${c.num?"num":""}" data-key="${c.key}" ${c.sortable===false?'style="cursor:default"':""}>${esc(c.label)}${arrow}</th>`;
+}).join("");
+document.querySelectorAll("#headRow th").forEach(th=>{
+th.addEventListener("click", ()=>{
+const col = COLUMNS.find(c=>c.key===th.dataset.key);
+if(!col || col.sortable===false) return;
+if(sortKey===col.key) sortAsc =!sortAsc;
+else { sortKey = col.key; sortAsc = true;}
+render();
+});
+});
+}
+
+function render(){
+renderHead();
+const rows = LISTINGS.filter(passes).sort((a,b)=>{
+const va = sortVal(a,sortKey), vb = sortVal(b,sortKey);
+const cmp = (typeof va==="number" && typeof vb==="number")? va-vb: String(va).localeCompare(String(vb),"zh-Hant");
+return sortAsc? cmp: -cmp;
+});
+$("count").innerHTML = `符合條件：<b>${rows.length}</b> 筆（資料庫共 ${LISTINGS.length} 筆）`;
+$("empty").hidden = rows.length>0;
+$("tbody").innerHTML = rows.map(x =>
+"<tr>" + COLUMNS.map(c=>`<td class="${c.num?"num":""}">${cellHTML(x,c.key)}</td>`).join("") + "</tr>"
+).join("");
+document.querySelectorAll("[data-fav]").forEach(btn=>{
+btn.addEventListener("click", ()=>{
+const id = btn.dataset.fav;
+if(favs.has(id)){ favs.delete(id); toast("已取消收藏");}
+else { favs.add(id); toast("已加入收藏 ★");}
+saveFavs(); render();
+});
+});
+}
+
+function fmtTime(iso){
+if(!iso) return "—";
+const d = new Date(iso);
+if(isNaN(d)) return iso;
+return d.toLocaleString("zh-TW",{timeZone:"Asia/Taipei",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hour12:false});
+}
+function renderMeta(){
+$("mUpdated").textContent = fmtTime(META.updatedAt);
+const freq = parseInt($("fFreq").value,10) || META.freqHours || 12;
+if(META.updatedAt){
+const next = new Date(new Date(META.updatedAt).getTime() + freq*3600*1000);
+$("mNext").textContent = fmtTime(next.toISOString()) + `（每 ${freq} 小時）`;
+} else $("mNext").textContent = "—";
+$("mSources").textContent = (META.sources&&META.sources.length)? META.sources.join("、"): "—";
+}
+
+function exportCommand(){
+const v = id => $(id).value.trim();
+const lines = ["請依以下條件重新搜尋並更新 housing-lease.html："];
+lines.push(`- 中心點：力積電總部（新竹市東區力行一路18號），方圓 ${v("fDist")||3} 公里內`);
+const rMin=v("fRentMin"), rMax=v("fRentMax"), rCap=v("fRentCap");
+lines.push(`- 月租金：${rMin||"不限"} ～ ${rMax||"不限"}${rCap?`（上限快速設定 ${rCap} 元以下）`:""}`);
+lines.push(`- 樓層排除：${$("fNoTop").checked?"排除頂樓（含頂加）":"不排除頂樓"}；${$("fNoFirst").checked?"排除一樓":"不排除一樓"}`);
+const selText = id => { const s=$(id); return s.options[s.selectedIndex].text;};
+lines.push(`- 電梯：${selText("fElevator")}；停車位：${selText("fParking")}；寵物：${selText("fPet")}`);
+lines.push(`- 水電：${selText("fUtility")}${v("fKwhMax")?`，一度電 ${v("fKwhMax")} 元以下`:""}；管理費：${selText("fMgmt")}；最低租期：${selText("fLease")}`);
+lines.push(`- 更新頻率：${selText("fFreq")}`);
+lines.push("- 請去重、排除已出租與資訊嚴重不全者，疑似詐騙刊登請標註警告；更新後保留降價標示。");
+const text = lines.join("\n");
+const done = ()=>toast("已複製指令，貼回聊天室即可觸發更新");
+if(navigator.clipboard && navigator.clipboard.writeText){
+navigator.clipboard.writeText(text).then(done).catch(()=>fallbackCopy(text,done));
+} else fallbackCopy(text,done);
+}
+function fallbackCopy(text,done){
+const ta=document.createElement("textarea");
+ta.value=text; ta.style.position="fixed"; ta.style.opacity="0";
+document.body.appendChild(ta); ta.select();
+try{ document.execCommand("copy"); done();}
+catch(e){ prompt("請手動複製以下指令：", text);}
+ta.remove();
+}
+
+function resetFilters(){
+$("fDist").value=3; $("fDistRange").value=3;
+["fRentMin","fRentMax","fRentCap","fKwhMax"].forEach(id=>$(id).value="");
+$("fNoTop").checked=true; $("fNoFirst").checked=true; $("fFavOnly").checked=false;
+["fElevator","fParking","fPet","fUtility","fMgmt","fLease"].forEach(id=>$(id).value="");
+$("fFreq").value=String(META.freqHours||12);
+sortKey="distanceKm"; sortAsc=true;
+renderMeta(); render();
+}
+
+["fDist","fRentMin","fRentMax","fRentCap","fKwhMax"].forEach(id=>$(id).addEventListener("input",render));
+["fNoTop","fNoFirst","fFavOnly","fElevator","fParking","fPet","fUtility","fMgmt","fLease"].forEach(id=>$(id).addEventListener("change",render));
+$("fDistRange").addEventListener("input",e=>{ $("fDist").value=e.target.value; render();});
+$("fDist").addEventListener("input",e=>{ const v=parseFloat(e.target.value); if(!isNaN(v)&&v<=10) $("fDistRange").value=v;});
+$("fFreq").addEventListener("change",renderMeta);
+$("btnExport").addEventListener("click",exportCommand);
+$("btnReset").addEventListener("click",resetFilters);
+
+if(META.freqHours) $("fFreq").value=String(META.freqHours);
+renderMeta();
+render();
+</script>
+</body>
+</html>
