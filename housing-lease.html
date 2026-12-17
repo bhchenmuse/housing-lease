@@ -32,7 +32,7 @@ button:active{transform:scale(.98)}
 .meta b{color:var(--ink)}
 .count{font-size:1rem;margin:4px 2px 10px}
 .count b{color:var(--accent);font-size:1.15rem}
-.tablewrap{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 1px 4px rgba(20,50,40,.06);-webkit-overflow-scrolling:touch}
+.tablewrap{container-type:inline-size;overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 1px 4px rgba(20,50,40,.06);-webkit-overflow-scrolling:touch}
 table{border-collapse:collapse;width:100%;min-width:1180px}
 th,td{padding:10px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;font-size:.92rem}
 th{background:var(--accent2);white-space:nowrap;cursor:pointer;user-select:none;position:sticky;top:0}
@@ -41,7 +41,13 @@ th.arrow{color:var(--accent);font-size:.8em}
 tr:hover td{background:#fafcfb}
 td.num,th.num{text-align:right;white-space:nowrap}
 .rent{font-weight:700;font-size:1.02rem;white-space:nowrap}
-.title{font-weight:600}
+.title{font-weight:600;overflow-wrap:anywhere}
+th.col-fav,td.col-fav{width:32px;min-width:32px;max-width:32px;padding-left:2px;padding-right:2px;text-align:center}
+th.col-fav{font-size:.8rem;white-space:normal}
+th.col-title,td.col-title{max-width:33.333vw;max-width:33.333cqw}
+.titleCell{max-width:calc(33.333vw - 20px);max-width:calc(33.333cqw - 20px);white-space:normal;overflow-wrap:anywhere;word-break:break-word}
+.titleCell .badge{white-space:normal;overflow-wrap:anywhere}
+.titleCell .mapBtn{margin-left:0;max-width:100%;white-space:normal}
 .sub{color:var(--muted);font-size:.85rem}
 .badge{display:inline-block;padding:1px 8px;border-radius:99px;font-size:.78rem;margin:1px 2px 1px 0;background:var(--accent2);color:#0a5c44;white-space:nowrap}
 .badge.warn{background:var(--warnbg);color:var(--warn);font-weight:700}
@@ -61,7 +67,7 @@ td.num,th.num{text-align:right;white-space:nowrap}
 .badge.grey{background:#eef1f0;color:var(--muted)}
 a.src{display:inline-block;padding:5px 12px;border:1px solid var(--accent);border-radius:8px;color:var(--accent);text-decoration:none;white-space:nowrap;font-weight:600}
 a.src:hover{background:var(--accent);color:#fff}
-.fav{border:none;background:none;font-size:1.35rem;cursor:pointer;padding:2px 6px;color:#c9d4cf;line-height:1}
+.fav{border:none;background:none;font-size:1.25rem;cursor:pointer;padding:2px 0;color:#c9d4cf;line-height:1}
 .fav.on{color:var(--gold)}
 .empty{padding:36px 16px;text-align:center;color:var(--muted)}
 footer{color:var(--muted);font-size:.85rem;padding:16px 4px 34px}
@@ -310,7 +316,7 @@ const bits = [x.area, x.type, x.sizePing?x.sizePing+" 坪":"", x.layout].filter(
 if(bits.length) h += `<div class="sub">${esc(bits.join("｜"))}</div>`;
 if(x.moveIn) h += `<div class="sub">可遷入：${esc(x.moveIn)}</div>`;
 if(x.warning) h += `<div><span class="badge warn">⚠ ${esc(x.warning)}</span></div>`;
-return h;
+return `<div class="titleCell">${h}</div>`;
 }
 case "rent": {
 let h = `<span class="rent">${fmtNT(x.rent)}</span>`;
@@ -372,7 +378,7 @@ default: return "";
 function renderHead(){
 $("headRow").innerHTML = COLUMNS.map(c=>{
 const arrow = (sortKey===c.key)? ` <span class="arrow">${sortAsc?"▲":"▼"}</span>`: "";
-return `<th class="${c.num?"num":""}" data-key="${c.key}" ${c.sortable===false?'style="cursor:default"':""}>${esc(c.label)}${arrow}</th>`;
+return `<th class="col-${c.key}${c.num?" num":""}" data-key="${c.key}" ${c.sortable===false?'style="cursor:default"':""}>${esc(c.label)}${arrow}</th>`;
 }).join("");
 document.querySelectorAll("#headRow th").forEach(th=>{
 th.addEventListener("click", ()=>{
@@ -423,7 +429,7 @@ return sortAsc? cmp: -cmp;
 $("count").innerHTML = `符合條件：<b>${rows.length}</b> 筆（資料庫共 ${LISTINGS.length} 筆）`;
 $("empty").hidden = rows.length>0;
 $("tbody").innerHTML = rows.map(x =>
-"<tr>" + COLUMNS.map(c=>`<td class="${c.num?"num":""}">${cellHTML(x,c.key)}</td>`).join("") + "</tr>"
+"<tr>" + COLUMNS.map(c=>`<td class="col-${c.key}${c.num?" num":""}">${cellHTML(x,c.key)}</td>`).join("") + "</tr>"
 ).join("");
 document.querySelectorAll("[data-fav]").forEach(btn=>{
 btn.addEventListener("click", ()=>{
