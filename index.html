@@ -465,7 +465,7 @@ let nextWall=null;
 for(const h of slots){const c=new Date(Date.UTC(wall.getUTCFullYear(),wall.getUTCMonth(),wall.getUTCDate(),h,0,0));if(c>wall){nextWall=c;break;}}
 if(!nextWall) nextWall=new Date(Date.UTC(wall.getUTCFullYear(),wall.getUTCMonth(),wall.getUTCDate()+1,8,0,0));
 const next=new Date(nextWall.getTime()-8*3600*1000);
-$("mNext").textContent = fmtTime(next.toISOString()) + "（每日 08/12/16/20 時）";
+$("mNext").textContent = fmtTime(next.toISOString()) + "（每日 08/18 時）";
 } else $("mNext").textContent = "—";
 $("mSources").textContent = (META.sources&&META.sources.length)? META.sources.join("、"): "—";
 }
